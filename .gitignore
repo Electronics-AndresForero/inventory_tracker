@@ -1,0 +1,18 @@
+# Secrets / OAuth — NEVER commit these
+credentials.json
+token.json
+.env
+
+# Local data
+data/
+*.db
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.mypy_cache/
+.pytest_cache/

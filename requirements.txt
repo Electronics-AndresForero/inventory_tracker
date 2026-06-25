@@ -1,0 +1,21 @@
+# --- Computer Vision / Barcode decoding ---
+# Use the headless build on the Raspberry Pi (no GUI/Qt dependencies, smaller).
+# If you want the live cv2.imshow() preview window, swap to plain `opencv-python`.
+opencv-python-headless==4.10.0.84
+pyzbar==0.1.9
+numpy==1.26.4
+
+# --- Google Workspace / Gmail API ---
+google-api-python-client==2.137.0
+google-auth==2.32.0
+google-auth-oauthlib==1.2.1
+google-auth-httplib2==0.2.0
+
+# --- Tooling (optional but recommended) ---
+python-dotenv==1.0.1
+
+# NOTE: pyzbar is a thin wrapper around the native ZBar library.
+# On Debian/Raspberry Pi OS you MUST also install the system package:
+#     sudo apt-get update && sudo apt-get install -y libzbar0
+# OpenCV on the Pi also benefits from:
+#     sudo apt-get install -y libatlas-base-dev libopenjp2-7 libtiff6
