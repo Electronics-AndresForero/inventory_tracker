@@ -36,6 +36,8 @@ reminders for anything due the next day.
 | `deploy/`           | systemd unit + timer files.                                  |
 | `tests/`            | pytest suite for the DB + validation logic.                 |
 | `requirements.txt`  | Python dependencies.                                          |
+| `HOW_IT_WORKS.md`   | Conceptual walkthrough — read this to understand the system. |
+| `HANDOFF.md`        | Project status, design decisions, and what's left.           |
 
 ---
 

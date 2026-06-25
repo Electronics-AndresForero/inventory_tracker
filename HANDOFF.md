@@ -5,8 +5,9 @@
 **Runtime:** Python 3 (developed via VSCode Remote SSH / Linux)
 
 This document is the single-page orientation for anyone (human or AI) picking
-up this project. For end-user setup steps see `README.md`; this file covers
-*how the system is built and why*, plus what's done and what's left.
+up this project. For end-user setup steps see `README.md`; for a conceptual
+walkthrough of how data flows through the system see `HOW_IT_WORKS.md`; this
+file covers *what's done, what's left, and the design decisions behind it*.
 
 ---
 
