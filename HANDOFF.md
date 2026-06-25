@@ -82,6 +82,7 @@ USB cam ──(pyzbar)──► kiosk_main.py ──► SQLite (inventory/studen
 - [x] Tkinter GUI prompt variant (`gui_prompt.py`, `PROMPT_MODE=gui`).
 - [x] `tests/` with pytest coverage (19 tests, DB + validators) — all passing.
 - [x] systemd units in `deploy/` (kiosk service + reminder service/timer).
+- [x] GitHub Actions CI (`.github/workflows/tests.yml`) runs pytest on push/PR.
 
 **Not yet verified on hardware**
 - [ ] Live camera capture + pyzbar decode on the actual Pi 3B+ / webcam.
@@ -98,6 +99,16 @@ python email_service.py                   # one-time Gmail OAuth (see README §4
 python kiosk_main.py                       # run the kiosk
 python reminder_job.py                     # test the daily reminder
 ```
+
+**Run the tests:**
+
+```bash
+pip install -r requirements-dev.txt        # pytest + runtime deps
+pytest                                     # from the project root (19 tests)
+```
+
+`pytest.ini` provides rootdir + `pythonpath`, so plain `pytest` works with no
+flags. CI runs the same suite on every push/PR via `.github/workflows/tests.yml`.
 
 ## 7. Gotchas for the next person
 

@@ -1,5 +1,7 @@
 # Classroom Inventory Kiosk
 
+[![tests](https://github.com/Electronics-AndresForero/inventory_tracker/actions/workflows/tests.yml/badge.svg)](https://github.com/Electronics-AndresForero/inventory_tracker/actions/workflows/tests.yml)
+
 A kiosk-style checkout system for the Design & Technology classroom, built to
 run unattended on a **Raspberry Pi 3B+** with a **USB webcam** and a wireless
 keyboard.
@@ -213,14 +215,29 @@ systemctl list-timers inventory-reminder.timer   # confirm next run
 
 ## 7. Tests
 
+Run the suite locally:
+
 ```bash
-pip install -r requirements-dev.txt
-pytest
+pip install -r requirements-dev.txt    # pytest + runtime deps
+pytest                                 # from the project root
+```
+
+`pytest.ini` sets the rootdir and `pythonpath`, so plain `pytest` works from the
+project root with no extra flags. Useful variants:
+
+```bash
+pytest -v                  # verbose, per-test names
+pytest tests/test_database.py    # one file
+pytest -k due              # tests matching a keyword
 ```
 
 The suite covers the SQLite layer (checkout, double-checkout guard, due-date
 queries, reminder idempotency, returns) and the email-prefix validator. It uses
 a throwaway temp database, so it never touches `data/inventory.db`.
+
+**Continuous integration:** `.github/workflows/tests.yml` runs `pytest` on every
+push and pull request to `main`, across Python 3.11 and 3.12. See the **tests**
+badge at the top of this file for current status.
 
 ---
 
