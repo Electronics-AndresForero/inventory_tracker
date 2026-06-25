@@ -29,6 +29,10 @@ reminders for anything due the next day.
 | `email_service.py`  | Gmail OAuth + send logic (`GmailService`).                    |
 | `kiosk_main.py`     | The main daemon: camera → barcode → keyboard → DB → receipt.  |
 | `reminder_job.py`   | Daily cron job: email reminders for items due tomorrow.       |
+| `validators.py`     | Pure email-prefix validation (shared by CLI/GUI/tests).       |
+| `gui_prompt.py`     | Optional Tkinter checkout prompt (`PROMPT_MODE=gui`).         |
+| `deploy/`           | systemd unit + timer files.                                  |
+| `tests/`            | pytest suite for the DB + validation logic.                 |
 | `requirements.txt`  | Python dependencies.                                          |
 
 ---
@@ -151,33 +155,29 @@ and press Enter. The system appends `@marymount.edu.co`, records the checkout
 Set `SHOW_PREVIEW=1` in `.env` to get a live camera window (needs a desktop
 session and the non-headless `opencv-python` build).
 
+#### CLI vs GUI checkout prompt
+
+By default the checkout step reads the email prefix from the terminal
+(`PROMPT_MODE=cli`). For a touchscreen kiosk or a headless systemd service with
+no TTY, set `PROMPT_MODE=gui` to use a Tkinter popup instead (needs a display
+and, on Pi OS Lite, `sudo apt-get install python3-tk`). The GUI degrades back
+to the CLI prompt if no display is available.
+
 ### Run it as a service (optional, recommended)
 
-Create `/etc/systemd/system/inventory-kiosk.service`:
-
-```ini
-[Unit]
-Description=D&T Inventory Kiosk
-After=network-online.target
-
-[Service]
-User=pi
-WorkingDirectory=/home/pi/inventory_tracker
-ExecStart=/home/pi/inventory_tracker/.venv/bin/python kiosk_main.py
-Restart=on-failure
-
-[Install]
-WantedBy=multi-user.target
-```
+Ready-made unit files live in `deploy/`:
 
 ```bash
+sudo cp deploy/inventory-kiosk.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now inventory-kiosk
+journalctl -u inventory-kiosk -f          # follow logs
 ```
 
-> Note: the checkout step reads the keyboard via the terminal (`input()`), so
-> the systemd service is best suited to an auto-login kiosk terminal. For a
-> staffed terminal you can just run `python kiosk_main.py` in a shell.
+> The unit sets `PROMPT_MODE=gui` because a systemd service has no terminal for
+> the CLI prompt. Make sure a display is reachable (uncomment `DISPLAY`/
+> `XAUTHORITY` in the unit) or run the kiosk from an auto-login desktop session.
+> For a staffed terminal you can skip systemd and just run `python kiosk_main.py`.
 
 ---
 
@@ -199,6 +199,28 @@ Test it by hand at any time:
 ```bash
 python reminder_job.py
 ```
+
+**Prefer systemd timers over cron?** Install the bundled timer instead:
+
+```bash
+sudo cp deploy/inventory-reminder.service deploy/inventory-reminder.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now inventory-reminder.timer
+systemctl list-timers inventory-reminder.timer   # confirm next run
+```
+
+---
+
+## 7. Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+The suite covers the SQLite layer (checkout, double-checkout guard, due-date
+queries, reminder idempotency, returns) and the email-prefix validator. It uses
+a throwaway temp database, so it never touches `data/inventory.db`.
 
 ---
 

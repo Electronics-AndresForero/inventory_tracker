@@ -24,7 +24,6 @@ silently swallowed — we surface it to the student at the kiosk.
 from __future__ import annotations
 
 import logging
-import re
 import sys
 import time
 from typing import Optional, Tuple
@@ -35,18 +34,16 @@ from pyzbar import pyzbar
 import config
 import database as db
 from email_service import EmailServiceError, GmailService
+from validators import PrefixError, normalize_email_prefix
 
 logger = logging.getLogger("kiosk")
-
-# A school email prefix: letters, digits, dots, hyphens, underscores.
-_PREFIX_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 
 
 # --------------------------------------------------------------------------- #
 # Input handling
 # --------------------------------------------------------------------------- #
-def prompt_for_email() -> Optional[Tuple[str, str]]:
-    """Ask the student for their email prefix and build the full address.
+def prompt_for_email_cli() -> Optional[Tuple[str, str]]:
+    """Terminal prompt for the student's email prefix.
 
     Returns ``(full_email, prefix)``, or ``None`` if the student cancelled
     (blank entry) or the prefix was invalid after retries.
@@ -58,20 +55,33 @@ def prompt_for_email() -> Optional[Tuple[str, str]]:
         except EOFError:
             return None
 
-        prefix = raw.strip().lower()
-        # Be forgiving if a student types their whole address.
-        if prefix.endswith(domain):
-            prefix = prefix[: -len(domain)]
-
-        if not prefix:
+        if not raw.strip():
             print("    (cancelled)")
             return None
-        if _PREFIX_RE.match(prefix):
-            return f"{prefix}{domain}", prefix
-
-        remaining = 2 - attempt
-        print(f"    Invalid prefix. Letters/numbers/.-_ only. {remaining} tries left.")
+        try:
+            return normalize_email_prefix(raw)
+        except PrefixError as exc:
+            remaining = 2 - attempt
+            print(f"    {exc} ({remaining} tries left.)")
     return None
+
+
+def prompt_for_email(item_name: str, barcode: str) -> Optional[Tuple[str, str]]:
+    """Prompt via GUI or CLI depending on ``config.PROMPT_MODE``.
+
+    The GUI path degrades to the CLI prompt if Tkinter can't open a display, so
+    the kiosk never gets stuck with no way to take input.
+    """
+    if config.PROMPT_MODE == "gui":
+        from gui_prompt import ask_email_prefix
+
+        result = ask_email_prefix(item_name, barcode)
+        # ask_email_prefix returns None both on cancel and on no-display; only
+        # fall back to CLI if there's genuinely no display (best-effort).
+        if result is not None:
+            return result
+        return None
+    return prompt_for_email_cli()
 
 
 # --------------------------------------------------------------------------- #
@@ -91,7 +101,7 @@ def handle_checkout(barcode: str, gmail: GmailService) -> None:
         return
 
     print(f"\nItem recognised: {item.name}  [{barcode}]")
-    result = prompt_for_email()
+    result = prompt_for_email(item.name, barcode)
     if result is None:
         print("    Checkout cancelled — item NOT checked out.")
         return

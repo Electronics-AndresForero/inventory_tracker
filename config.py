@@ -75,3 +75,7 @@ FRAME_HEIGHT: int = int(os.getenv("FRAME_HEIGHT", "720"))
 # Set to "1" to open a live OpenCV preview window (requires non-headless
 # opencv-python and a desktop session / X forwarding). Defaults off for SSH.
 SHOW_PREVIEW: bool = os.getenv("SHOW_PREVIEW", "0") == "1"
+
+# Checkout prompt style: "cli" reads from the terminal (input()), "gui" pops a
+# Tkinter window (better for a touchscreen / systemd service with no TTY).
+PROMPT_MODE: str = os.getenv("PROMPT_MODE", "cli").strip().lower()

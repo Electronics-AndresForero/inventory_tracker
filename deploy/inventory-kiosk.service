@@ -1,0 +1,33 @@
+# systemd unit for the kiosk daemon.
+#
+# Install:
+#   sudo cp deploy/inventory-kiosk.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now inventory-kiosk
+#
+# Logs:  journalctl -u inventory-kiosk -f
+#
+# NOTE: the default CLI prompt reads from a terminal. For unattended/systemd
+# operation set PROMPT_MODE=gui (Tkinter) and ensure a display is available
+# (a logged-in desktop session, or set DISPLAY/XAUTHORITY in the [Service]
+# block below). Adjust User= and the paths to match your install.
+
+[Unit]
+Description=D&T Inventory Kiosk
+After=network-online.target graphical.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/inventory_tracker
+Environment=PROMPT_MODE=gui
+# Uncomment and adjust if running a GUI prompt under an X session:
+# Environment=DISPLAY=:0
+# Environment=XAUTHORITY=/home/pi/.Xauthority
+ExecStart=/home/pi/inventory_tracker/.venv/bin/python kiosk_main.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -38,6 +38,10 @@ USB cam ──(pyzbar)──► kiosk_main.py ──► SQLite (inventory/studen
 | `email_service.py` | `GmailService`: OAuth flow + send (receipt/reminder).       |
 | `kiosk_main.py`    | Main loop: camera → barcode → keyboard → DB → receipt.      |
 | `reminder_job.py`  | Daily job: reminders for items due tomorrow.                |
+| `validators.py`    | Pure email-prefix validation, shared by CLI/GUI/tests.      |
+| `gui_prompt.py`    | Optional Tkinter checkout prompt (`PROMPT_MODE=gui`).       |
+| `deploy/`          | systemd unit (kiosk) + service/timer (reminder).            |
+| `tests/`           | pytest suite (DB + validators).                             |
 | `README.md`        | End-user/operator setup incl. Google Cloud OAuth.           |
 
 ## 3. Key design decisions (the "why")
@@ -75,14 +79,14 @@ USB cam ──(pyzbar)──► kiosk_main.py ──► SQLite (inventory/studen
 - [x] Daily reminder job (idempotent, non-zero exit on failure).
 - [x] `requirements.txt`, `.gitignore`, `.env.example`, README with OAuth guide.
 
+- [x] Tkinter GUI prompt variant (`gui_prompt.py`, `PROMPT_MODE=gui`).
+- [x] `tests/` with pytest coverage (19 tests, DB + validators) — all passing.
+- [x] systemd units in `deploy/` (kiosk service + reminder service/timer).
+
 **Not yet verified on hardware**
 - [ ] Live camera capture + pyzbar decode on the actual Pi 3B+ / webcam.
 - [ ] Real Gmail send (needs `credentials.json` + one interactive auth).
-
-**Planned next (requested)**
-- [ ] Tkinter GUI prompt variant (decouple checkout input from the terminal).
-- [ ] `tests/` with pytest coverage for the DB logic.
-- [ ] `systemd` unit file committed to the repo.
+- [ ] Tkinter prompt on a real display (logic done; needs a Pi screen to eyeball).
 
 ## 6. How to run (quickstart)
 

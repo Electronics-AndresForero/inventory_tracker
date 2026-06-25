@@ -1,0 +1,20 @@
+# Oneshot service run by inventory-reminder.timer. Sends "due tomorrow" emails.
+#
+# Install together with the timer:
+#   sudo cp deploy/inventory-reminder.service deploy/inventory-reminder.timer /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now inventory-reminder.timer
+#
+# Run once on demand:  sudo systemctl start inventory-reminder.service
+# Logs:                journalctl -u inventory-reminder -f
+
+[Unit]
+Description=D&T Inventory daily due-date reminder
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=pi
+WorkingDirectory=/home/pi/inventory_tracker
+ExecStart=/home/pi/inventory_tracker/.venv/bin/python reminder_job.py

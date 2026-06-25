@@ -1,0 +1,13 @@
+# Fires inventory-reminder.service every day at 08:00 local time.
+# Persistent=true catches up a missed run if the Pi was off at 08:00.
+
+[Unit]
+Description=Run D&T inventory reminder daily at 08:00
+
+[Timer]
+OnCalendar=*-*-* 08:00:00
+Persistent=true
+Unit=inventory-reminder.service
+
+[Install]
+WantedBy=timers.target
