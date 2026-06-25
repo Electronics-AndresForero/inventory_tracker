@@ -26,7 +26,6 @@ from __future__ import annotations
 import logging
 import sys
 import time
-from typing import Optional, Tuple
 
 import cv2
 from pyzbar import pyzbar
@@ -42,7 +41,7 @@ logger = logging.getLogger("kiosk")
 # --------------------------------------------------------------------------- #
 # Input handling
 # --------------------------------------------------------------------------- #
-def prompt_for_email_cli() -> Optional[Tuple[str, str]]:
+def prompt_for_email_cli() -> tuple[str, str] | None:
     """Terminal prompt for the student's email prefix.
 
     Returns ``(full_email, prefix)``, or ``None`` if the student cancelled
@@ -66,7 +65,7 @@ def prompt_for_email_cli() -> Optional[Tuple[str, str]]:
     return None
 
 
-def prompt_for_email(item_name: str, barcode: str) -> Optional[Tuple[str, str]]:
+def prompt_for_email(item_name: str, barcode: str) -> tuple[str, str] | None:
     """Prompt via GUI or CLI depending on ``config.PROMPT_MODE``.
 
     The GUI path degrades to the CLI prompt if Tkinter can't open a display, so

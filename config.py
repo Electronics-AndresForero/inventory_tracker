@@ -42,9 +42,7 @@ EMAIL_DOMAIN: str = os.getenv("SCHOOL_EMAIL_DOMAIN", "@marymount.edu.co")
 LOAN_PERIOD_DAYS: int = int(os.getenv("LOAN_PERIOD_DAYS", "3"))
 
 # Friendly name shown in outgoing email "From" headers and receipt bodies.
-KIOSK_DISPLAY_NAME: str = os.getenv(
-    "KIOSK_DISPLAY_NAME", "Marymount D&T Inventory Kiosk"
-)
+KIOSK_DISPLAY_NAME: str = os.getenv("KIOSK_DISPLAY_NAME", "Marymount D&T Inventory Kiosk")
 
 
 # --------------------------------------------------------------------------- #

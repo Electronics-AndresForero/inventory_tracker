@@ -235,9 +235,18 @@ The suite covers the SQLite layer (checkout, double-checkout guard, due-date
 queries, reminder idempotency, returns) and the email-prefix validator. It uses
 a throwaway temp database, so it never touches `data/inventory.db`.
 
-**Continuous integration:** `.github/workflows/tests.yml` runs `pytest` on every
-push and pull request to `main`, across Python 3.11 and 3.12. See the **tests**
-badge at the top of this file for current status.
+Lint and format locally with [ruff](https://docs.astral.sh/ruff/) (config in
+`ruff.toml`):
+
+```bash
+ruff check .          # lint
+ruff format .         # auto-format
+```
+
+**Continuous integration:** `.github/workflows/tests.yml` runs `ruff check`,
+`ruff format --check`, and `pytest` on every push and pull request to `main`
+(pytest across Python 3.11 and 3.12). See the **tests** badge at the top of this
+file for current status.
 
 ---
 

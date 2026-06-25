@@ -143,7 +143,7 @@ class GmailService:
     # ------------------------------------------------------------------ #
     # Domain-specific convenience methods
     # ------------------------------------------------------------------ #
-    def send_checkout_receipt(self, tx: "DueTransaction") -> str:
+    def send_checkout_receipt(self, tx: DueTransaction) -> str:
         subject = f"Checkout receipt: {tx.item_name}"
         body = _RECEIPT_TEMPLATE.format(
             kiosk=config.KIOSK_DISPLAY_NAME,
@@ -155,7 +155,7 @@ class GmailService:
         )
         return self.send_email(to=tx.student_email, subject=subject, body=body)
 
-    def send_due_reminder(self, tx: "DueTransaction") -> str:
+    def send_due_reminder(self, tx: DueTransaction) -> str:
         subject = f"Reminder: {tx.item_name} is due tomorrow ({tx.due_date})"
         body = _REMINDER_TEMPLATE.format(
             kiosk=config.KIOSK_DISPLAY_NAME,
@@ -202,6 +202,8 @@ Please bring it to the D&T classroom before the end of the day.
 
 if __name__ == "__main__":
     # One-off: `python email_service.py` runs the consent flow and caches a token.
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s"
+    )
     GmailService().authenticate()
     print("Gmail credentials are ready (token.json written).")

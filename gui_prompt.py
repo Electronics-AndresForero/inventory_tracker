@@ -15,7 +15,6 @@ and a running X / Wayland session (or DISPLAY exported over SSH).
 from __future__ import annotations
 
 import logging
-from typing import Optional, Tuple
 
 import config
 from validators import PrefixError, normalize_email_prefix
@@ -23,7 +22,7 @@ from validators import PrefixError, normalize_email_prefix
 logger = logging.getLogger("kiosk.gui")
 
 
-def ask_email_prefix(item_name: str, barcode: str) -> Optional[Tuple[str, str]]:
+def ask_email_prefix(item_name: str, barcode: str) -> tuple[str, str] | None:
     """Show a modal dialog asking for the student's email prefix.
 
     Returns ``(full_email, prefix)`` on confirm, or ``None`` if the student
@@ -37,7 +36,7 @@ def ask_email_prefix(item_name: str, barcode: str) -> Optional[Tuple[str, str]]:
         logger.warning("Tkinter unavailable (%s); GUI prompt cannot run.", exc)
         return None
 
-    result: dict[str, Optional[Tuple[str, str]]] = {"value": None}
+    result: dict[str, tuple[str, str] | None] = {"value": None}
 
     root = tk.Tk()
     root.title(config.KIOSK_DISPLAY_NAME)
@@ -64,7 +63,7 @@ def ask_email_prefix(item_name: str, barcode: str) -> Optional[Tuple[str, str]]:
     error_label = ttk.Label(frame, textvariable=error_var, foreground="#b00020")
     error_label.grid(row=3, column=0, columnspan=3, sticky="w", pady=(6, 0))
 
-    def confirm(_event: "object" = None) -> None:
+    def confirm(_event: object = None) -> None:
         try:
             result["value"] = normalize_email_prefix(entry.get())
         except PrefixError as exc:
@@ -72,7 +71,7 @@ def ask_email_prefix(item_name: str, barcode: str) -> Optional[Tuple[str, str]]:
             return
         root.destroy()
 
-    def cancel(_event: "object" = None) -> None:
+    def cancel(_event: object = None) -> None:
         result["value"] = None
         root.destroy()
 

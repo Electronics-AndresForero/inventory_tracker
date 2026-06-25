@@ -21,10 +21,10 @@ from __future__ import annotations
 import argparse
 import logging
 import sqlite3
+from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
-from typing import Iterator, Optional
+from datetime import date, timedelta
 
 import config
 
@@ -126,7 +126,7 @@ def init_db() -> None:
 # --------------------------------------------------------------------------- #
 # Inventory helpers
 # --------------------------------------------------------------------------- #
-def get_inventory_item(conn: sqlite3.Connection, barcode: str) -> Optional[InventoryItem]:
+def get_inventory_item(conn: sqlite3.Connection, barcode: str) -> InventoryItem | None:
     row = conn.execute(
         "SELECT barcode, name, description, status FROM inventory WHERE barcode = ?",
         (barcode,),
@@ -186,7 +186,7 @@ def create_checkout(
     barcode: str,
     student_email: str,
     student_prefix: str,
-    checkout_date: Optional[date] = None,
+    checkout_date: date | None = None,
     loan_days: int = config.LOAN_PERIOD_DAYS,
 ) -> DueTransaction:
     """Record a checkout end-to-end.
@@ -268,7 +268,7 @@ def mark_reminder_sent(conn: sqlite3.Connection, transaction_id: int) -> None:
 
 
 def mark_returned(
-    conn: sqlite3.Connection, barcode: str, returned: Optional[date] = None
+    conn: sqlite3.Connection, barcode: str, returned: date | None = None
 ) -> bool:
     """Close the most recent open loan for ``barcode`` and free the item.
 
@@ -315,7 +315,9 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s"
+    )
     init_db()
     if args.seed:
         _seed_demo_data()

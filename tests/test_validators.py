@@ -13,9 +13,9 @@ DOMAIN = "@marymount.edu.co"
     "raw, expected_prefix",
     [
         ("jane.doe", "jane.doe"),
-        ("  Jane.Doe  ", "jane.doe"),           # trimmed + lower-cased
+        ("  Jane.Doe  ", "jane.doe"),  # trimmed + lower-cased
         ("JANE.DOE@MARYMOUNT.EDU.CO", "jane.doe"),  # whole address, any case
-        ("john_smith-2", "john_smith-2"),       # underscores / hyphens / digits
+        ("john_smith-2", "john_smith-2"),  # underscores / hyphens / digits
     ],
 )
 def test_valid_prefixes(raw: str, expected_prefix: str) -> None:

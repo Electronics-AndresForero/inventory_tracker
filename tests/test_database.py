@@ -20,9 +20,7 @@ def test_init_creates_tables(temp_db: Path) -> None:
     with db.get_connection() as conn:
         names = {
             row["name"]
-            for row in conn.execute(
-                "SELECT name FROM sqlite_master WHERE type='table'"
-            )
+            for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")
         }
     assert {"inventory", "students", "transactions"} <= names
 

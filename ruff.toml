@@ -1,0 +1,10 @@
+# Ruff configuration. See https://docs.astral.sh/ruff/
+target-version = "py311"
+line-length = 90
+
+[lint]
+# pycodestyle errors/warnings, pyflakes, isort, pyupgrade, flake8-bugbear.
+select = ["E", "W", "F", "I", "UP", "B"]
+
+[lint.isort]
+known-first-party = ["config", "database", "validators"]

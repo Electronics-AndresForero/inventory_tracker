@@ -7,7 +7,6 @@ by the CLI prompt, the Tkinter GUI prompt, and the test suite alike.
 from __future__ import annotations
 
 import re
-from typing import Tuple
 
 import config
 
@@ -21,7 +20,7 @@ class PrefixError(ValueError):
 
 def normalize_email_prefix(
     raw: str, domain: str = config.EMAIL_DOMAIN
-) -> Tuple[str, str]:
+) -> tuple[str, str]:
     """Validate a typed prefix and return ``(full_email, prefix)``.
 
     Lower-cases and trims the input, tolerates a student typing their whole
